@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Puzzles Archive :: Jane Street</title>
+<style>
+  :root{
+    --navy:#0a1628;
+    --navy-2:#0f1d33;
+    --card:#12213a;
+    --card-border:#1e3153;
+    --white:#f5f7fa;
+    --muted:#9fb0c9;
+    --accent:#ff6a3d;
+    --accent-2:#4fc3a1;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif;
+    background:var(--navy);
+    color:var(--white);
+    background-image:
+      radial-gradient(circle at 15% 0%, rgba(255,106,61,0.10), transparent 45%),
+      radial-gradient(circle at 85% 10%, rgba(79,195,161,0.08), transparent 40%);
+    background-attachment:fixed;
+  }
+  header{
+    padding:28px 6vw 18px;
+    border-bottom:1px solid var(--card-border);
+    position:sticky;
+    top:0;
+    background:rgba(10,22,40,0.92);
+    backdrop-filter:blur(8px);
+    z-index:10;
+  }
+  .brand{
+    display:flex;
+    align-items:baseline;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .brand .mark{
+    width:14px;height:14px;border-radius:50%;
+    border:2px solid var(--accent);
+    display:inline-block;
+  }
+  .brand h1{
+    font-size:1.05rem;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-weight:600;
+    margin:0;
+    color:var(--white);
+  }
+  .brand .sub{
+    color:var(--muted);
+    font-size:.85rem;
+    letter-spacing:.05em;
+  }
+  nav.tabs{
+    margin-top:18px;
+    display:flex;
+    gap:26px;
+    font-size:.8rem;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--muted);
+  }
+  nav.tabs span{
+    padding-bottom:10px;
+    border-bottom:2px solid transparent;
+  }
+  nav.tabs span.active{
+    color:var(--white);
+    border-bottom-color:var(--accent);
+  }
+  .hero{
+    padding:40px 6vw 20px;
+    max-width:900px;
+  }
+  .hero h2{
+    font-size:2.1rem;
+    margin:0 0 10px;
+    font-weight:700;
+    line-height:1.15;
+  }
+  .hero p{
+    color:var(--muted);
+    font-size:1rem;
+    line-height:1.6;
+    max-width:640px;
+  }
+  .controls{
+    padding:0 6vw 10px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:14px;
+    align-items:center;
+    max-width:1100px;
+  }
+  .search-wrap{
+    flex:1;
+    min-width:260px;
+    position:relative;
+  }
+  .search-wrap svg{
+    position:absolute;
+    left:14px;
+    top:50%;
+    transform:translateY(-50%);
+    opacity:.55;
+  }
+  #search{
+    width:100%;
+    padding:13px 16px 13px 40px;
+    border-radius:8px;
+    border:1px solid var(--card-border);
+    background:var(--navy-2);
+    color:var(--white);
+    font-size:.95rem;
+    outline:none;
+    transition:border-color .15s ease, box-shadow .15s ease;
+  }
+  #search::placeholder{ color:var(--muted); }
+  #search:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 3px rgba(255,106,61,0.15);
+  }
+  .sort-toggle{
+    display:flex;
+    background:var(--navy-2);
+    border:1px solid var(--card-border);
+    border-radius:8px;
+    overflow:hidden;
+    font-size:.8rem;
+  }
+  .sort-toggle button{
+    background:transparent;
+    border:none;
+    color:var(--muted);
+    padding:12px 16px;
+    cursor:pointer;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    font-family:inherit;
+  }
+  .sort-toggle button.active{
+    background:var(--accent);
+    color:#1a0e08;
+    font-weight:700;
+  }
+  .count{
+    padding:8px 6vw 0;
+    color:var(--muted);
+    font-size:.82rem;
+    letter-spacing:.03em;
+    max-width:1100px;
+  }
+  .dashboard{
+    margin:22px 6vw 0;
+    max-width:1100px;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:12px;
+    padding:22px 26px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:28px;
+    align-items:center;
+  }
+  .dash-ring{
+    flex-shrink:0;
+    width:88px;
+    height:88px;
+    position:relative;
+  }
+  .dash-ring svg{ transform:rotate(-90deg); }
+  .dash-ring .pct{
+    position:absolute;
+    inset:0;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:1.05rem;
+    font-weight:700;
+    color:var(--white);
+  }
+  .dash-stats{
+    display:flex;
+    gap:32px;
+    flex-wrap:wrap;
+    flex:1;
+  }
+  .dash-stat .num{
+    font-size:1.5rem;
+    font-weight:700;
+    color:var(--white);
+    line-height:1.2;
+  }
+  .dash-stat .label{
+    color:var(--muted);
+    font-size:.72rem;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    margin-top:2px;
+  }
+  .dash-actions{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .dash-actions button{
+    background:transparent;
+    border:1px solid var(--card-border);
+    color:var(--muted);
+    padding:9px 14px;
+    border-radius:6px;
+    font-size:.75rem;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .dash-actions button:hover{
+    border-color:var(--accent);
+    color:var(--white);
+  }
+  .dash-note{
+    width:100%;
+    color:var(--muted);
+    font-size:.72rem;
+    opacity:.8;
+  }
+  main{
+    padding:18px 6vw 80px;
+    max-width:1100px;
+  }
+  .list{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    margin-top:14px;
+  }
+  .row{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:18px;
+    flex-wrap:wrap;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:10px;
+    padding:18px 22px;
+    transition:border-color .15s ease, transform .1s ease, opacity .15s ease;
+  }
+  .row:hover{
+    border-color:var(--accent);
+  }
+  .row.done{
+    border-color:var(--accent-2);
+    background:linear-gradient(0deg, rgba(79,195,161,0.06), rgba(79,195,161,0.06)), var(--card);
+  }
+  .row .check-wrap{
+    flex-shrink:0;
+    display:flex;
+    align-items:center;
+  }
+  .row .check{
+    width:22px;
+    height:22px;
+    border-radius:6px;
+    border:2px solid var(--card-border);
+    background:transparent;
+    cursor:pointer;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:0;
+    transition:border-color .15s ease, background .15s ease;
+  }
+  .row .check:hover{ border-color:var(--accent-2); }
+  .row.done .check{
+    background:var(--accent-2);
+    border-color:var(--accent-2);
+  }
+  .row .check svg{
+    opacity:0;
+    transition:opacity .1s ease;
+  }
+  .row.done .check svg{ opacity:1; }
+  .row .meta{
+    flex:1;
+    min-width:200px;
+  }
+  .row.done .title{ color:var(--muted); text-decoration:line-through; text-decoration-color:var(--card-border); }
+  .row .date{
+    display:inline-block;
+    color:var(--accent-2);
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    margin-bottom:5px;
+  }
+  .row .title{
+    font-size:1.12rem;
+    font-weight:600;
+    color:var(--white);
+    line-height:1.35;
+  }
+  .row mark{
+    background:rgba(255,106,61,0.35);
+    color:inherit;
+    border-radius:2px;
+    padding:0 1px;
+  }
+  .links{
+    display:flex;
+    gap:10px;
+    flex-shrink:0;
+  }
+  .links a{
+    text-decoration:none;
+    font-size:.78rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    padding:9px 16px;
+    border-radius:6px;
+    border:1px solid var(--card-border);
+    color:var(--white);
+    white-space:nowrap;
+  }
+  .links a.puzzle{
+    background:transparent;
+    border-color:var(--accent);
+    color:var(--accent);
+  }
+  .links a.puzzle:hover{ background:var(--accent); color:#1a0e08; }
+  .links a.solution{
+    background:transparent;
+    border-color:var(--accent-2);
+    color:var(--accent-2);
+  }
+  .links a.solution:hover{ background:var(--accent-2); color:#08201b; }
+  .links a.disabled{
+    opacity:.35;
+    pointer-events:none;
+    border-color:var(--card-border);
+    color:var(--muted);
+  }
+  .empty{
+    padding:60px 0;
+    text-align:center;
+    color:var(--muted);
+  }
+  footer{
+    padding:30px 6vw 50px;
+    border-top:1px solid var(--card-border);
+    color:var(--muted);
+    font-size:.78rem;
+    line-height:1.7;
+  }
+  footer a{ color:var(--muted); }
+  @media (max-width:640px){
+    .hero h2{font-size:1.5rem;}
+    .row{padding:16px;}
+    .links a{padding:8px 12px;font-size:.72rem;}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="mark"></span>
+    <h1>Jane Street</h1>
+    <span class="sub">— Puzzles</span>
+  </div>
+  <nav class="tabs">
+    <span>Intro</span>
+    <span>Current Puzzle</span>
+    <span class="active">Archive</span>
+  </nav>
+</header>
+
+<section class="hero">
+  <h2>Puzzles Archive</h2>
+  <p>Every monthly puzzle Jane Street has ever posted, together with its solution, in one place — sorted oldest to newest. Search by title, month, or year to jump straight to a puzzle.</p>
+</section>
+
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#9fb0c9" stroke-width="2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input id="search" type="text" placeholder="Search puzzles by title, month, or year…" autocomplete="off">
+  </div>
+  <div class="sort-toggle">
+    <button id="btn-oldest" class="active">Oldest first</button>
+    <button id="btn-newest">Newest first</button>
+  </div>
+  <div class="sort-toggle">
+    <button id="btn-all" class="active">All</button>
+    <button id="btn-done">Solved</button>
+    <button id="btn-todo">Unsolved</button>
+  </div>
+</div>
+
+<div class="dashboard">
+  <div class="dash-ring">
+    <svg width="88" height="88" viewBox="0 0 88 88">
+      <circle cx="44" cy="44" r="38" fill="none" stroke="#1e3153" stroke-width="8"/>
+      <circle id="ring-progress" cx="44" cy="44" r="38" fill="none" stroke="#4fc3a1" stroke-width="8" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="238.76"/>
+    </svg>
+    <div class="pct" id="ring-pct">0%</div>
+  </div>
+  <div class="dash-stats">
+    <div class="dash-stat">
+      <div class="num" id="stat-solved">0</div>
+      <div class="label">Solved</div>
+    </div>
+    <div class="dash-stat">
+      <div class="num" id="stat-remaining">0</div>
+      <div class="label">Remaining</div>
+    </div>
+    <div class="dash-stat">
+      <div class="num" id="stat-total">0</div>
+      <div class="label">Total puzzles</div>
+    </div>
+    <div class="dash-stat">
+      <div class="num" id="stat-streak">0</div>
+      <div class="label">Years fully solved</div>
+    </div>
+  </div>
+  <div class="dash-actions">
+    <button id="mark-all">Mark all solved</button>
+    <button id="clear-all">Clear progress</button>
+  </div>
+  <div class="dash-note">Progress is tracked in this browser tab only — it resets if you reload or close the page.</div>
+</div>
+
+<div class="count" id="count"></div>
+
+<main>
+  <div class="list" id="list"></div>
+  <div class="empty" id="empty" style="display:none;">No puzzles match your search.</div>
+</main>
+
+<footer>
+  Jane Street is an Equal Opportunity Employer<br>
+  © 2026 Jane Street Group, LLC. Puzzle and solution links point to the original pages on
+  <a href="https://www.janestreet.com/puzzles/archive/index.html" target="_blank" rel="noopener">janestreet.com</a>.
+  This is an unofficial, fan-made archive/index for easier browsing and search — not affiliated with or endorsed by Jane Street.
+</footer>
+
+<script>
+// Data: oldest -> newest (Jan 2014 -> Aug 2026)
+// Each entry: [month, year, title, puzzleSlug, solutionSlug or null]
+const RAW = [
+["January","2014","Sum of Squares","sum-of-squares-index","sum-of-squares-solution"],
+["February","2014","Hooks","hooks-index","hooks-solution"],
+["March","2014","Altered States","altered-states-index","altered-states-solution"],
+["April","2014","Chess Pains – White To Move","chess-pains-white-to-move-index","chess-pains-white-to-move-solution"],
+["May","2014","Tile and Trouble","tile-and-trouble-index","tile-and-trouble-solution"],
+["June","2014","Question Mark","question-mark-index","question-mark-solution"],
+["July","2014","Chain Reaction","chain-reaction-index","chain-reaction-solution"],
+["August","2014","Number Cross","number-cross-index","number-cross-solution"],
+["September","2014","Superflip","superflip-index","superflip-solution"],
+["October","2014","Minesweeping","minesweeping-index","minesweeping-solution"],
+["November","2014","Wrong Division","wrong-division-index","wrong-division-solution"],
+["December","2014","Deck the Cards","deck-the-cards-index","deck-the-cards-solution"],
+["January","2015","OH SHOOT!","oh-shoot-index","oh-shoot-solution"],
+["February","2015","Oh CHUTE!","oh-chute-index","oh-chute-solution"],
+["March","2015","Ticker Treat","ticker-treat-index","ticker-treat-solution"],
+["April","2015","Hall of Mirrors","hall-of-mirrors-index","hall-of-mirrors-solution"],
+["May","2015","Tic Tac Oh...","tic-tac-oh-index","tic-tac-oh-solution"],
+["June","2015","Polymath","polymath-index","polymath-solution"],
+["July","2015","Good Chemistry","good-chemistry-index","good-chemistry-solution"],
+["August","2015","Number Cross 2","number-cross-2-index","number-cross-2-solution"],
+["September","2015","Think Of The Children!","think-of-the-children-index","think-of-the-children-solution"],
+["October","2015","Hex-agony","hex-agony-index","hex-agony-solution"],
+["November","2015","Pair Dance","pair-dance-index","pair-dance-solution"],
+["December","2015","Professor Rando","professor-rando-index","professor-rando-solution"],
+["January","2016","Professor Rando Redux","professor-rando-redux-index","professor-rando-redux-solution"],
+["February","2016","Travel Agent","travel-agent-index","travel-agent-solution"],
+["March","2016","Knight Moves","knight-moves-index","knight-moves-solution"],
+["April","2016","Long. Journey","long-journey-index","long-journey-solution"],
+["May","2016","Hooks #2","hooks-2-index","hooks-2-solution"],
+["July","2016","Number Cross #3","number-cross-3-index","number-cross-3-solution"],
+["August","2016","Swing Time","swing-time-index","swing-time-solution"],
+["September","2016","Chess Dance","chess-dance-index","chess-dance-solution"],
+["October","2016","Tri, Tri Again","tri-tri-again-index","tri-tri-again-solution"],
+["November","2016","The Wright Stuff","the-wright-stuff-index","the-wright-stuff-solution"],
+["December","2016","Star Search","star-search-index","star-search-solution"],
+["January","2017","Hex-agony #2","hex-agony-2-index","hex-agony-2-solution"],
+["February","2017","What About Bob?","what-about-bob-index","what-about-bob-solution"],
+["March","2017","Birthday Bash","birthday-bash-index","birthday-bash-solution"],
+["April","2017","Knight Moves #2","knight-moves-2-index","knight-moves-2-solution"],
+["May","2017","KenKen (Concatenated)","kenken-concatenated-index","kenken-concatenated-solution"],
+["June","2017","Well Well Well...","well-well-well-index","well-well-well-solution"],
+["July","2017","Split Division","split-division-index","split-division-solution"],
+["August","2017","Middlylinks","middlylinks-index","middlylinks-solution"],
+["September","2017","Square Run","square-run-index","square-run-solution"],
+["October","2017","Turn-based Strategy Game","turn-based-strategy-game-index","turn-based-strategy-game-solution"],
+["November","2017","Block Party","block-party-index","block-party-solution"],
+["December","2017","Crosswords","crosswords-index","crosswords-solution"],
+["January","2018","Rather Square Sudoku","rather-square-sudoku-index","rather-square-sudoku-solution"],
+["February","2018","Hooks #3","hooks-3-index","hooks-3-solution"],
+["March","2018","It's Symmetric!","it-s-symmetric-index","it-s-symmetric-solution"],
+["April","2018","Where in the World?","where-in-the-world-index","where-in-the-world-solution"],
+["May","2018","Swing Time 2","swing-time-2-index","swing-time-2-solution"],
+["June","2018","Twenty Four Seven","twenty-four-seven-index","twenty-four-seven-solution"],
+["July","2018","Triangle Math","triangle-math-index","triangle-math-solution"],
+["August","2018","Hooks #4","hooks-4-index","hooks-4-solution"],
+["September","2018","Spiral Region","spiral-region-index","spiral-region-solution"],
+["October","2018","Subtiles","subtiles-index","subtiles-solution"],
+["November","2018","'Pent-up' Frustration","pent-up-frustration-index","pent-up-frustration-solution"],
+["January","2019","Fences","fences-index","fences-solution"],
+["February","2019","Tile and Trouble 2","tile-and-trouble-2-index","tile-and-trouble-2-solution"],
+["March","2019","Twenty Four Seven 2-by-2","twenty-four-seven-2-by-2-index","twenty-four-seven-2-by-2-solution"],
+["April","2019","Remote Sudoku","remote-sudoku-index","remote-sudoku-solution"],
+["May","2019","Disassembled Rainbow Bagel","disassembled-rainbow-bagel-index","disassembled-rainbow-bagel-solution"],
+["June","2019","Hooks #5","hooks-5-index","hooks-5-solution"],
+["July","2019","Scraggle","scraggle-index","scraggle-solution"],
+["August","2019","Knight Moves 3","knight-moves-3-index","knight-moves-3-solution"],
+["September","2019","Block Party 3","block-party-3-index","block-party-3-solution"],
+["October","2019","Tri, Tri Again, Again","tri-tri-again-again-index","tri-tri-again-again-solution"],
+["November","2019","Hooks #6","hooks-6-index","hooks-6-solution"],
+["December","2019","Poetry in Motion","poetry-in-motion-index","poetry-in-motion-solution"],
+["January","2020","Alter/Nate","alter-nate-index","alter-nate-solution"],
+["February","2020","Single-Cross","single-cross-index","single-cross-solution"],
+["April","2020","Triads","triads-index","triads-solution"],
+["May","2020","Expelled","expelled-index","expelled-solution"],
+["June","2020","Circle Time","circle-time-index","circle-time-solution"],
+["July","2020","What a Trit!","what-a-trit-index","what-a-trit-solution"],
+["August","2020","Study and Ponder","study-and-ponder-index","study-and-ponder-solution"],
+["September","2020","Tangled!","tangled-index","tangled-solution"],
+["October","2020","Candy Collectors","candy-collectors-index","candy-collectors-solution"],
+["December","2020","Twenty Four Seven 2-by-2 #2","twenty-four-seven-2-by-2-2-index","twenty-four-seven-2-by-2-2-solution"],
+["January","2021","Figurine Figuring","figurine-figuring-index","figurine-figuring-solution"],
+["February","2021","Hooks #7","hooks-7-index","hooks-7-solution"],
+["March","2021","Tit for Tat","tit-for-tat-index","tit-for-tat-solution"],
+["April","2021","Bracketology 101","bracketology-101-index","bracketology-101-solution"],
+["May","2021","Past Tens","past-tens-index","past-tens-solution"],
+["June","2021","Robot Weightlifting","robot-weightlifting-index","robot-weightlifting-solution"],
+["July","2021","It's Symmetric 2","it-s-symmetric-2-index","it-s-symmetric-2-solution"],
+["August","2021","Robot Tug-of-War","robot-tug-of-war-index","robot-tug-of-war-solution"],
+["September","2021","Knight Moves 4","knight-moves-4-index","knight-moves-4-solution"],
+["October","2021","Robot Swimming Trials","robot-swimming-trials-index","robot-swimming-trials-solution"],
+["November","2021","Split Division 2","split-division-2-index","split-division-2-solution"],
+["December","2021","Robot Archery","robot-archery-index","robot-archery-solution"],
+["January","2022","Hooks 8","hooks-8-index","hooks-8-solution"],
+["February","2022","Eldrow","eldrow-index","eldrow-solution"],
+["March","2022","The Hidden Warning","the-hidden-warning-index","the-hidden-warning-solution"],
+["April","2022","Almost Magic","almost-magic-index","almost-magic-solution"],
+["May","2022","Robot Updated Swimming Trials","robot-updated-swimming-trials-index","robot-updated-swimming-trials-solution"],
+["June","2022","Block Party 4","block-party-4-index","block-party-4-solution"],
+["July","2022","Andy's Morning Stroll","andys-morning-stroll-index","andys-morning-stroll-solution"],
+["August","2022","New York Minute","new-york-minute-index","new-york-minute-solution"],
+["September","2022","Pair Dance 2","pair-dance-2-index","pair-dance-2-solution"],
+["October","2022","The Marshy Mess","the-marshy-mess-index","the-marshy-mess-solution"],
+["November","2022","'Pent-up' Frustration 2","pent-up-frustration-2-index","pent-up-frustration-2-solution"],
+["December","2022","Die Agony","die-agony-index","die-agony-solution"],
+["January","2023","Lesses More","lesses-more-index","lesses-more-solution"],
+["February","2023","Twenty Four Seven (Four-in-One)","twenty-four-seven-four-in-one-index","twenty-four-seven-four-in-one-solution"],
+["March","2023","Robot Long Jump","robot-long-jump-index","robot-long-jump-solution"],
+["April","2023","Arc-edge Acreage","arc-edge-acreage-index","arc-edge-acreage-solution"],
+["May","2023","Game Night!","game-night-index","game-night-solution"],
+["June","2023","Hooks 9","hooks-9-index","hooks-9-solution"],
+["July","2023","Choco Banana","choco-banana-index","choco-banana-solution"],
+["August","2023","Single-Cross 2","single-cross-2-index","single-cross-2-solution"],
+["September","2023","Getting from a to b","getting-from-a-to-b-index","getting-from-a-to-b-solution"],
+["October","2023","A Weird Tour","a-weird-tour-index","a-weird-tour-solution"],
+["November","2023","Knight Moves 5","knight-moves-5-index","knight-moves-5-solution"],
+["December","2023","Hall of Mirrors 2","hall-of-mirrors-2-index","hall-of-mirrors-2-solution"],
+["January","2024","Some F Squares","some-f-squares-index","some-f-squares-solution"],
+["February","2024","Some Off Square","some-off-square-index","some-off-square-solution"],
+["March","2024","Hooks 10","hooks-10-index","hooks-10-solution"],
+["April","2024","Robot Capture-the-Flag","robot-capture-the-flag-index","robot-capture-the-flag-solution"],
+["May","2024","Number Cross 4","number-cross-4-index","number-cross-4-solution"],
+["June","2024","Altered States 2","altered-states-2-index","altered-states-2-solution"],
+["July","2024","Many Happy Returns","many-happy-returns-index","many-happy-returns-solution"],
+["August","2024","Tree-edge Triage","tree-edge-triage-index","tree-edge-triage-solution"],
+["September","2024","Fences 2","fences-2-index","fences-2-solution"],
+["October","2024","Knight Moves 6","knight-moves-6-index","knight-moves-6-solution"],
+["November","2024","Beside the Point","beside-the-point-index","beside-the-point-solution"],
+["December","2024","Games Night!","games-night-index","games-night-solution"],
+["January","2025","Somewhat Square Sudoku","somewhat-square-sudoku-index","somewhat-square-sudoku-solution"],
+["February","2025","Top Score (Give or Take)","top-score-give-or-take-index","top-score-give-or-take-solution"],
+["March","2025","Hall of Mirrors 3","hall-of-mirrors-3-index","hall-of-mirrors-3-solution"],
+["April","2025","Sum One, Somewhere","sum-one-somewhere-index","sum-one-somewhere-solution"],
+["May","2025","Number Cross 5","number-cross-5-index","number-cross-5-solution"],
+["June","2025","Some Ones, Somewhere","some-ones-somewhere-index","some-ones-somewhere-solution"],
+["July","2025","Robot Road Trip","robot-road-trip-index","robot-road-trip-solution"],
+["August","2025","Dogs Playing Poker","dogs-playing-poker-index","dogs-playing-poker-solution"],
+["September","2025","Hooks 11","hooks-11-index","hooks-11-solution"],
+["October","2025","Robot Baseball","robot-baseball-index","robot-baseball-solution"],
+["November","2025","Shut the Box","shut-the-box-index","shut-the-box-solution"],
+["December","2025","Robot Javelin","robot-javelin-index","robot-javelin-solution"],
+["January","2026","Timely Journey","timely-journey-index","timely-journey-solution"],
+["February","2026","Subtiles 2","subtiles-2-index","subtiles-2-solution"],
+["March","2026","Planetary Parade","planetary-parade-index","planetary-parade-solution"],
+["April","2026","Can U Dig It?","can-u-dig-it-index","can-u-dig-it-solution"],
+["May","2026","Arch Madness","arch-madness-index","arch-madness-solution"],
+["June","2026","Regional Artwork","regional-artwork-index","regional-artwork-solution"],
+["July","2026","'Pent-Up' Frustration 3 / Knight Moves 7","pent-up-frustration-3-knight-moves-7-index","pent-up-frustration-3-knight-moves-7-solution"],
+["August","2026","Andy's Afternoon Amble","current-puzzle",null]
+];
+
+const BASE = "https://www.janestreet.com/puzzles/";
+const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+const DATA = RAW.map(([month, year, title, puzzleSlug, solutionSlug]) => ({
+  month, year, title,
+  monthIndex: MONTHS.indexOf(month),
+  puzzleUrl: BASE + puzzleSlug + "/",
+  solutionUrl: solutionSlug ? BASE + solutionSlug + "/" : null
+}));
+
+let sortDir = "oldest"; // oldest | newest
+let statusFilter = "all"; // all | done | todo
+
+// In-memory completion tracking, keyed by puzzleUrl (resets on reload — no browser storage used)
+const completed = new Set();
+
+function puzzleKey(d){ return d.puzzleUrl; }
+
+function updateDashboard(){
+  const total = DATA.length;
+  const solved = DATA.filter(d => completed.has(puzzleKey(d))).length;
+  const remaining = total - solved;
+  const pct = total ? Math.round((solved/total)*100) : 0;
+
+  document.getElementById('stat-solved').textContent = solved;
+  document.getElementById('stat-remaining').textContent = remaining;
+  document.getElementById('stat-total').textContent = total;
+  document.getElementById('ring-pct').textContent = pct + '%';
+
+  const circumference = 238.76;
+  const offset = circumference - (pct/100)*circumference;
+  document.getElementById('ring-progress').setAttribute('stroke-dashoffset', offset);
+
+  // years fully solved
+  const byYear = {};
+  DATA.forEach(d => {
+    byYear[d.year] = byYear[d.year] || {total:0, solved:0};
+    byYear[d.year].total++;
+    if(completed.has(puzzleKey(d))) byYear[d.year].solved++;
+  });
+  const fullYears = Object.values(byYear).filter(y => y.solved === y.total).length;
+  document.getElementById('stat-streak').textContent = fullYears;
+}
+
+function escapeHtml(s){
+  return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+
+function highlight(text, q){
+  if(!q) return escapeHtml(text);
+  const idx = text.toLowerCase().indexOf(q.toLowerCase());
+  if(idx === -1) return escapeHtml(text);
+  return escapeHtml(text.slice(0, idx)) + "<mark>" + escapeHtml(text.slice(idx, idx+q.length)) + "</mark>" + escapeHtml(text.slice(idx+q.length));
+}
+
+function render(){
+  const q = document.getElementById('search').value.trim();
+  const list = document.getElementById('list');
+  const empty = document.getElementById('empty');
+  const count = document.getElementById('count');
+
+  let items = DATA.filter(d => {
+    if(q){
+      const hay = `${d.title} ${d.month} ${d.year}`.toLowerCase();
+      if(!hay.includes(q.toLowerCase())) return false;
+    }
+    if(statusFilter === "done" && !completed.has(puzzleKey(d))) return false;
+    if(statusFilter === "todo" && completed.has(puzzleKey(d))) return false;
+    return true;
+  });
+
+  items = items.slice().sort((a,b) => {
+    const av = parseInt(a.year)*12 + a.monthIndex;
+    const bv = parseInt(b.year)*12 + b.monthIndex;
+    return sortDir === "oldest" ? av - bv : bv - av;
+  });
+
+  count.textContent = `${items.length} puzzle${items.length === 1 ? '' : 's'}${q ? ` matching "${q}"` : ' — the full archive, January 2014 to present'}`;
+
+  if(items.length === 0){
+    list.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  list.innerHTML = items.map(d => {
+    const isDone = completed.has(puzzleKey(d));
+    return `
+    <div class="row ${isDone ? 'done' : ''}" data-key="${escapeHtml(puzzleKey(d))}">
+      <div class="check-wrap">
+        <button class="check" aria-label="Mark solved" data-key="${escapeHtml(puzzleKey(d))}">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#08201b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </button>
+      </div>
+      <div class="meta">
+        <span class="date">${d.month} ${d.year}</span>
+        <div class="title">${highlight(d.title, q)}</div>
+      </div>
+      <div class="links">
+        <a class="puzzle" href="${d.puzzleUrl}" target="_blank" rel="noopener">Puzzle</a>
+        <a class="solution ${d.solutionUrl ? '' : 'disabled'}" href="${d.solutionUrl || '#'}" target="_blank" rel="noopener">${d.solutionUrl ? 'Solution' : 'Pending'}</a>
+      </div>
+    </div>
+  `;
+  }).join("");
+
+  list.querySelectorAll('.check').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const key = btn.getAttribute('data-key');
+      if(completed.has(key)) completed.delete(key);
+      else completed.add(key);
+      updateDashboard();
+      render();
+    });
+  });
+
+  updateDashboard();
+}
+
+document.getElementById('search').addEventListener('input', render);
+document.getElementById('btn-oldest').addEventListener('click', () => {
+  sortDir = "oldest";
+  document.getElementById('btn-oldest').classList.add('active');
+  document.getElementById('btn-newest').classList.remove('active');
+  render();
+});
+document.getElementById('btn-newest').addEventListener('click', () => {
+  sortDir = "newest";
+  document.getElementById('btn-newest').classList.add('active');
+  document.getElementById('btn-oldest').classList.remove('active');
+  render();
+});
+
+function setStatusFilter(val, btnId){
+  statusFilter = val;
+  ['btn-all','btn-done','btn-todo'].forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(btnId).classList.add('active');
+  render();
+}
+document.getElementById('btn-all').addEventListener('click', () => setStatusFilter('all','btn-all'));
+document.getElementById('btn-done').addEventListener('click', () => setStatusFilter('done','btn-done'));
+document.getElementById('btn-todo').addEventListener('click', () => setStatusFilter('todo','btn-todo'));
+
+document.getElementById('mark-all').addEventListener('click', () => {
+  DATA.forEach(d => completed.add(puzzleKey(d)));
+  updateDashboard();
+  render();
+});
+document.getElementById('clear-all').addEventListener('click', () => {
+  completed.clear();
+  updateDashboard();
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
