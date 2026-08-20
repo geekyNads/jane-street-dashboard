@@ -437,7 +437,7 @@
     <button id="mark-all">Mark all solved</button>
     <button id="clear-all">Clear progress</button>
   </div>
-  <div class="dash-note">Progress is tracked in this browser tab only — it resets if you reload or close the page.</div>
+  <div class="dash-note">Progress is saved in this browser (localStorage) — it'll be here next time you open this file, unless you clear your browser data.</div>
 </div>
 
 <div class="count" id="count"></div>
@@ -621,8 +621,13 @@ const DATA = RAW.map(([month, year, title, puzzleSlug, solutionSlug]) => ({
 let sortDir = "oldest"; // oldest | newest
 let statusFilter = "all"; // all | done | todo
 
-// In-memory completion tracking, keyed by puzzleUrl (resets on reload — no browser storage used)
-const completed = new Set();
+// In-memory completion tracking, keyed by puzzleUrl — persisted via localStorage
+const STORAGE_KEY = "js-puzzle-progress";
+const completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"));
+
+function saveProgress(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+}
 
 function puzzleKey(d){ return d.puzzleUrl; }
 
@@ -720,6 +725,7 @@ function render(){
       const key = btn.getAttribute('data-key');
       if(completed.has(key)) completed.delete(key);
       else completed.add(key);
+      saveProgress();
       updateDashboard();
       render();
     });
@@ -754,11 +760,13 @@ document.getElementById('btn-todo').addEventListener('click', () => setStatusFil
 
 document.getElementById('mark-all').addEventListener('click', () => {
   DATA.forEach(d => completed.add(puzzleKey(d)));
+  saveProgress();
   updateDashboard();
   render();
 });
 document.getElementById('clear-all').addEventListener('click', () => {
   completed.clear();
+  saveProgress();
   updateDashboard();
   render();
 });
